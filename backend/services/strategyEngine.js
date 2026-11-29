@@ -479,7 +479,7 @@ const ARCHETYPES = [
       'dodger',
       'on_point'
     ],
-    recommendedStyle: 'Defender',
+    recommendedStyle: 'Standard',
     recommendedTarget: 'In the head!',
     recommendedVictim: 'The biggest threat',
     recommendedPriorityTarget: 'Default'
@@ -900,59 +900,16 @@ function pickBestWeaponOption(soldier, archetype) {
 }
 
 /**
- * [ADDED] Resolves the optimal Fighting Style (Hunter / Standard / Defender) for a soldier.
+ * [UPDATED] Resolves the optimal Fighting Style (Hunter / Standard) for a soldier.
  * Rules:
- *  - Defender is kept ONLY for:
- *      1) Long-range snipers (when equipped with a sniper rifle), OR
- *      2) Rocket troopers who do NOT have Infernal Tube (or any rocket launcher with < 3 total rockets).
- *         (i.e. Bazooka M25 with 6 total rockets qualifies for Defender; Infernal Tube (1),
- *          Bazooka M1 (2), and Rocket Launcher (2) are forced to Standard.)
  *  - Close-Range Shock shotgunners keep Hunter when using a shotgun.
- *  - Everyone else (including Combat Medics / Global Specialists) uses Standard.
+ *  - Everyone else (snipers, rocket troopers, medics, specialists, gunners, bruisers, assassins)
+ *    uses Standard (never Defender) to maximize 1v1 winrate and avoid wasted retreat turns.
  */
 function resolveFightingStyle(soldier, archetype, chosenWeapon) {
-  const loadout = inspectSoldierLoadout(soldier);
   const chosenKey = normalizeKey(chosenWeapon?.name || '');
 
-  // Collect all rocket launchers the soldier owns (from skills + weaponOptions)
-  const ownedLaunchers = new Set(
-    loadout.ownedWeapons.filter((w) => WEAPON_GROUPS.explosiveLaunchers.includes(w))
-  );
-  for (const opt of soldier?.weaponOptions || []) {
-    if (String(opt.value) !== '-1') {
-      const k = normalizeKey(opt.name);
-      if (WEAPON_GROUPS.explosiveLaunchers.includes(k)) {
-        ownedLaunchers.add(k);
-      }
-    }
-  }
-
-  // 1. Long-range sniper -> Keep Defender
-  if (WEAPON_GROUPS.snipers.includes(chosenKey)) {
-    return 'Defender';
-  }
-
-  // 2. Rocket trooper -> Keep Defender ONLY if they have a launcher with >= 3 total rockets
-  //    AND do NOT carry Infernal Tube or any launcher with < 3 total rockets
-  if (
-    WEAPON_GROUPS.explosiveLaunchers.includes(chosenKey) ||
-    archetype?.id === 'explosive_demolitions'
-  ) {
-    const hasLowAmmoOrInfernalLauncher =
-      ownedLaunchers.has('infernal_tube') ||
-      Array.from(ownedLaunchers).some(
-        (launcherKey) => (ROCKET_LAUNCHER_TOTAL_ROCKETS[launcherKey] ?? 0) < 3
-      );
-
-    const chosenTotalRockets = ROCKET_LAUNCHER_TOTAL_ROCKETS[chosenKey] ?? 0;
-
-    if (chosenTotalRockets >= 3 && !hasLowAmmoOrInfernalLauncher) {
-      return 'Defender';
-    }
-    return 'Standard';
-  }
-
-  // 3. Close-Range Shock shotgunners -> Keep Hunter when equipped with a shotgun
+  // Close-Range Shock shotgunners -> Keep Hunter when equipped with a shotgun
   if (
     archetype?.id === 'close_range_shock' &&
     WEAPON_GROUPS.shotguns.includes(chosenKey)
@@ -960,7 +917,7 @@ function resolveFightingStyle(soldier, archetype, chosenWeapon) {
     return 'Hunter';
   }
 
-  // 4. Default for Combat Medics, Global Specialists, Gunners, Bruisers, Assassins -> Standard
+  // Default for all other troopers (including snipers & rocket troopers) -> Standard
   return 'Standard';
 }
 
