@@ -1473,7 +1473,7 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
 
   // B. Universal S+ Milestone Skills (Smart & Suspicious)
   if (optKey === 'smart') {
-    score += soldierLevel <= 5 ? 180 : soldierLevel <= 8 ? 145 : 115;
+    score += 240;
     tierLabel = 'Tier 2: S+ Universal Milestone (Smart)';
     reasons.push(
       'S+ Tier Universal Rule #1: Increases level-up choices from 2 to 3 every level and grants Propaganda/Bait/Clown immunity.'
@@ -1481,14 +1481,14 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
   }
 
   if (optKey === 'suspicious') {
-    score += 176;
+    score += 215;
     tierLabel = 'Tier 2: S+ Raid MVP (Suspicious)';
     reasons.push(
       'S+ Tier Universal Rule #3 (Raid MVP): 100% immune to enemy Sabotage AND allied Friendly Fire (+200 Init per enemy Spy).'
     );
   }
 
-  // C. Strict 2-Weapon Rule Enforcement (1 Primary + 1 Backup)
+  // C. Weapon Count & Sabotage Protection Rules
   const isWeaponOption =
     opt?.type === 'Weapon' ||
     WEAPON_GROUPS.reloadMandatory.includes(optKey) ||
@@ -1501,15 +1501,30 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
   if (isWeaponOption && optKey !== 'knife') {
     const isBackupSidearm = WEAPON_GROUPS.backupSidearms.includes(optKey);
 
-    if (loadout.weaponCount >= 2) {
+    if (soldierLevel >= 8 && loadout.weaponCount <= 2) {
+      // Lv 8+ anti-sabotage rule: prioritize reaching 3 weapons regardless of weapon type
+      // (sits below Smart [220] and Suspicious [215], above all other Tier 2 picks).
+      const rank = getWeaponPriorityRank(optKey);
+      const tierTieBreaker =
+        (WEAPON_PRIORITY_TIER_LIST.length - Math.min(rank, WEAPON_PRIORITY_TIER_LIST.length)) /
+        WEAPON_PRIORITY_TIER_LIST.length;
+      score += Number((205 + tierTieBreaker).toFixed(2));
+      tierLabel = 'Tier 2: Lv 8+ Anti-Sabotage 3rd Weapon';
+      reasons.push(
+        `LV 8+ ANTI-SABOTAGE RULE: Soldier is Lv.${soldierLevel} with ${loadout.weaponCount} weapon(s). Prioritizing a ${loadout.weaponCount + 1}${loadout.weaponCount === 1 ? 'nd' : loadout.weaponCount === 0 ? 'st' : 'rd'} weapon (${optName}) to reduce Sabotage impact.`
+      );
+    } else if (loadout.weaponCount >= 2) {
       const currentWeaponNames = loadout.ownedWeapons.map(
         (k) => loadout.skillNamesByKey.get(k) || k
       );
       score -= 130;
       tier = 'TIER_2_WEAPON_CAP_PENALTY';
-      tierLabel = 'Tier 2: 2-Weapon Rule Warning';
+      tierLabel =
+        soldierLevel >= 8
+          ? 'Tier 2: 3-Weapon Cap Warning'
+          : 'Tier 2: 2-Weapon Rule Warning';
       reasons.push(
-        `AVOID (2-Weapon Rule): Soldier already carries ${loadout.weaponCount} weapons (${currentWeaponNames.join(', ')}). Adding a 3rd weapon triggers fatal AI weapon-swap loops.`
+        `AVOID (${soldierLevel >= 8 ? '3-Weapon Cap' : '2-Weapon Rule'}): Soldier already carries ${loadout.weaponCount} weapons (${currentWeaponNames.join(', ')}). Adding another weapon triggers fatal AI weapon-swap loops.`
       );
     } else if (loadout.ownedPrimaryWeapons.length === 0 && !isBackupSidearm) {
       // Soldier needs a primary weapon
