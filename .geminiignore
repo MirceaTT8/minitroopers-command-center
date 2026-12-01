@@ -1,0 +1,44 @@
+# Consolidated from .gitignore, backend/.gitignore, backend/scripts/.gitignore, and frontend/.gitignore
+
+# Secrets & environment
+.env
+*.local
+**/secret.cfg
+*.cookie
+
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.eslintcache
+*.timestamp-*-*.mjs
+
+# Backend data & logs
+backend/data/
+backend/data/raw_html/
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Tests / screenshots
+frontend/cypress/videos/
+frontend/cypress/screenshots/
+__screenshots__/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
