@@ -52,7 +52,12 @@ const AI_CONFIG_OPTION_VALUES = {
  * on /t/0 instead of wasting opening turns on starter weapons (Pistol, Shotgun, Sniper, etc.).
  */
 const WEAPON_PRIORITY_TIER_LIST = [
-  // S+ / S Tier: Heavy Machine Guns, Top Snipers, High-Impact Launchers
+  // S+ / S Tier: Heavy Machine Guns, Top Snipers, High-Impact Launchers, Launchers
+  'bazooka_m1',
+  'bazooka',
+  'rocket_launcher',
+  'bazooka_m25',
+  'infernal_tube',
   'minigun',
   'comanche_auto',
   'heavy_machine_gun',
@@ -60,10 +65,9 @@ const WEAPON_PRIORITY_TIER_LIST = [
   'sparrowhawk',
   'mos_teck',
   'ck_magellan',
-  'bazooka_m25',
-  'infernal_tube',
 
-  // A+ / A Tier: Top SMGs, Assault Rifles, Shotguns, Heavy Snipers, Launchers
+
+  // A+ / A Tier: Top SMGs, Assault Rifles, Shotguns, Heavy Snipers
   'ump',
   'thompson',
   'famas',
@@ -74,9 +78,6 @@ const WEAPON_PRIORITY_TIER_LIST = [
   'm16',
   'double_barrelled_shotgun',
   'scattergun',
-  'bazooka_m1',
-  'bazooka',
-  'rocket_launcher',
 
   // B Tier: Upgraded Sidearms (strictly prioritized over starter weapons)
   'dual_pistols',
