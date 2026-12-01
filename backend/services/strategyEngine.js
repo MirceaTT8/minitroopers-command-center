@@ -14,7 +14,6 @@ const AI_CONFIG_OPTION_VALUES = {
     'In the head!': '0',
     'Straight in the heart!': '1',
     'Right lung': '2',
-    'Gutshot': '3',
     'Gutshot (nasty)': '3',
     'Left arm': '4',
     'Right arm': '5',
@@ -95,19 +94,6 @@ const WEAPON_PRIORITY_TIER_LIST = [
   // F Tier: Melee Fallback
   'knife'
 ];
-
-/**
- * [ADDED] Total rocket ammo capacity per launcher (from skillsDictionary.json).
- * Used to enforce Defender style ONLY on rocket troopers whose launcher has >= 3 total rockets
- * (e.g., Bazooka M25 = 6 total) and NEVER on Infernal Tube (1) or launchers with < 3 total rockets.
- */
-const ROCKET_LAUNCHER_TOTAL_ROCKETS = {
-  bazooka_m25: 6, // 3 mag / 6 total shots -> Defender allowed
-  bazooka_m1: 2, // 1 mag / 2 total shots (< 3) -> Standard
-  bazooka: 2, // Alias for Bazooka M1 (< 3) -> Standard
-  rocket_launcher: 2, // 1 mag / 2 total shots (< 3) -> Standard
-  infernal_tube: 1 // 1 mag / 1 total shot (< 3) -> Standard
-};
 
 /**
  * Exact 30-500 Recruit Class Scaling Matrix anchors from Sheet 1 of
@@ -379,7 +365,7 @@ const ARCHETYPES = [
       'sprinter'
     ],
     recommendedStyle: 'Hunter',
-    recommendedTarget: 'Gutshot',
+    recommendedTarget: 'Gutshot (nasty)',
     recommendedVictim: 'The closest',
     recommendedPriorityTarget: 'Default'
   },
@@ -406,7 +392,7 @@ const ARCHETYPES = [
       'suspicious'
     ],
     recommendedStyle: 'Standard',
-    recommendedTarget: 'Gutshot',
+    recommendedTarget: 'Gutshot (nasty)',
     recommendedVictim: 'The closest',
     recommendedPriorityTarget: 'Default'
   },
@@ -502,8 +488,6 @@ const ARCHETYPES = [
       'hard_boiled',
       'on_point'
     ],
-    // [UPDATED] Default to Standard here; resolveFightingStyle() upgrades to Defender
-    // ONLY if the rocket trooper carries a launcher with >= 3 total rockets (not Infernal Tube).
     recommendedStyle: 'Standard',
     recommendedTarget: 'Anywhere!',
     recommendedVictim: 'The closest',
@@ -534,7 +518,6 @@ const ARCHETYPES = [
       'bulletproof_vest',
       'camouflage'
     ],
-    // [UPDATED] Switched from Defender to Standard so medics/specialists don't waste turns retreating.
     recommendedStyle: 'Standard',
     recommendedTarget: 'Anywhere!',
     recommendedVictim: 'The closest',
@@ -948,7 +931,7 @@ function computeOptimalAiConfig(soldier) {
     },
     labels: {
       favouriteWeapon: chosenWeapon.name,
-      favouriteTarget: locLabel === 'Gutshot' ? 'Gutshot (nasty)' : locLabel,
+      favouriteTarget: locLabel === 'Gutshot (nasty)' ? 'Gutshot (nasty)' : locLabel,
       preferredVictim: targetLabel,
       fightingStyle: moveLabel,
       priorityTarget: ttypeLabel
@@ -1762,7 +1745,6 @@ function attachAiAdviceToAccounts(accounts = []) {
 module.exports = {
   AI_CONFIG_OPTION_VALUES,
   WEAPON_PRIORITY_TIER_LIST,
-  ROCKET_LAUNCHER_TOTAL_ROCKETS,
   CLASS_SCALING_ANCHORS,
   ROLE_METADATA,
   ARCHETYPES,
