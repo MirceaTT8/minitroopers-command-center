@@ -1,13 +1,6 @@
 name: Daily Mini Troopers Automation
 
 on:
-  schedule:
-    # 1) Daily Battles: 22:17 UTC (00:17 EET / 01:17 EEST)
-    - cron: '17 23 * * *'
-    # 2) Auto-Upgrade: 00:43 UTC (02:43 EET / 03:43 EEST)
-    - cron: '43 1 * * *'
-    # 3) Auto-Configure Soldier AI: 02:19 UTC (04:19 EET / 05:19 EEST)
-    - cron: '19 3 * * *'
   workflow_dispatch:
     inputs:
       task:
@@ -50,7 +43,7 @@ jobs:
           chmod 600 backend/scripts/secret.cfg
 
       - name: Run Daily Battles, Missions & Raids
-        if: github.event.schedule == '17 23 * * *' || github.event.inputs.task == 'battles'
+        if: github.event.inputs.task == 'battles'
         working-directory: ./backend/scripts
         run: |
           chmod +x troopers.sh run_accounts.sh
@@ -62,12 +55,12 @@ jobs:
         run: node scripts/autoUpgrade.js --dry-run
 
       - name: Run Auto-Upgrade (Live)
-        if: github.event.schedule == '43 1 * * *' || github.event.inputs.task == 'upgrade-live'
+        if: github.event.inputs.task == 'upgrade-live'
         working-directory: ./backend
         run: node scripts/autoUpgrade.js
 
       - name: Run Auto-Configure Soldier AI
-        if: github.event.schedule == '19 3 * * *' || github.event.inputs.task == 'auto-config'
+        if: github.event.inputs.task == 'auto-config'
         working-directory: ./backend
         run: |
           chmod +x scripts/troopers.sh scripts/run_accounts.sh
