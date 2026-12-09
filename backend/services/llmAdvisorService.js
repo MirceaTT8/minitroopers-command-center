@@ -41,6 +41,7 @@ MINI TROOPERS TACTICAL STRATEGY MATRIX:
    - 2-Weapon Rule: Never exceed 2 weapon skills on a trooper (3+ causes AI weapon-swap loops and wastes turns).
    - "Hard Boiled" / "Sturdy" / "Bulletproof Vest" (S Tier): Damage reduction compounds across multi-wave Raids.
    - "Loader" / "Nimble Fingers" (A+ Tier): Mandatory for Heavy Machine Gun, Rocket Launcher, Bazooka, Shotguns to fire on Turn 1.
+   - Lv. 11+ Speed & Initiative Priority: Starting at Level 11, strongly prioritize premier Initiative/Speed skills (Twinoid, Restless, On Point, Frenetic, Adrenaline, Wife Beater, Huge Calves, Thermos of Coffee, Cold Blooded, Compensator, Covering Fire, Hurry; plus Sprinter on Close-Range Shotgunners) over secondary survival/filler—while still keeping S+ milestones (Smart, Suspicious) and mandatory weapon synergies (Loader/Sturdy on Heavy weapons) above them.
 3. COLLECTIVE RECRUITER POOL RULES (RAID MODE):
    - Saboteur (S-Tier, 10/10): Stack high (5-12+) in back of reserve. +1 global disarm per level above 5.
    - Comms. Officer (S-Tier, 9/10): Optimal 1-3 in back of reserve. Starts +5 Comms at Lvl 6 (+1/lvl). CRITICAL BUG: 10-19 total Comms unlocks "Retreat", which deletes surviving recruits in Raids! Safe below 10 or at 20+ (Propaganda).

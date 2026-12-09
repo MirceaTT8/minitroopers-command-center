@@ -335,6 +335,33 @@ const WEAPON_GROUPS = {
 };
 
 /**
+ * Speed & Initiative skill tiers (emphasized starting at Level 11+)
+ */
+const SPEED_INITIATIVE_SKILLS = {
+  premier: [
+    'restless',
+    'on_point',
+    'frenetic',
+    'adrenaline',
+    'wife_beater',
+    'huge_calves',
+    'thermos_of_coffee',
+    'compensator',
+    'covering_fire',
+    'hurry'
+  ],
+  situational: [
+    'sprinter',
+    'hyperactive',
+    'survival_instinct',
+    'vendetta',
+    'bounce_back',
+    'juggler'
+  ],
+  lowRaidValue: ['enthusiastic']
+};
+
+/**
  * 7 Trooper Archetypes from Sheet 4 (ARCHETYPE BUILD MATRIX)
  */
 const ARCHETYPES = [
@@ -1341,14 +1368,29 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
         WEAPON_GROUPS.machineGuns.includes(w) ||
         WEAPON_GROUPS.explosiveLaunchers.includes(w)
     );
+    const lateSpeedBonus = soldierLevel >= 11 ? 15 : 0;
     if (matchedAimWeapons.length > 0) {
       const names = matchedAimWeapons.map((k) => loadout.skillNamesByKey.get(k) || k);
-      score += 156;
-      tierLabel = 'Tier 2: Aim Speed + Weapon Synergy';
-      reasons.push(`AIM SYNERGY: Aims 2x faster with ${names.join(', ')}.`);
+      score += 156 + lateSpeedBonus;
+      tierLabel =
+        soldierLevel >= 11
+          ? 'Tier 2: Lv 11+ Aim Speed & Weapon Synergy'
+          : 'Tier 2: Aim Speed + Weapon Synergy';
+      reasons.push(
+        `AIM SYNERGY: Aims 2x faster with ${names.join(', ')}${
+          lateSpeedBonus ? ` (+${lateSpeedBonus} Lv.${soldierLevel} Speed/Initiative boost)` : ''
+        }.`
+      );
     } else {
-      score += 75;
-      reasons.push('Doubles aiming speed (2x).');
+      score += 75 + (soldierLevel >= 11 ? 35 : 0);
+      if (soldierLevel >= 11) {
+        tierLabel = 'Tier 2: Lv 11+ Speed & Initiative Priority';
+      }
+      reasons.push(
+        soldierLevel >= 11
+          ? `LV 11+ SPEED/INITIATIVE: Doubles aiming speed (2x) for faster turn cycling at Lv.${soldierLevel}.`
+          : 'Doubles aiming speed (2x).'
+      );
     }
   }
 
@@ -1356,20 +1398,31 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
     const matchedBurst = loadout.ownedWeapons.filter((w) =>
       WEAPON_GROUPS.burstFireWeapons.includes(w)
     );
+    const twinoidLateBonus = optKey === 'twinoid' && soldierLevel >= 11 ? 18 : 0;
     if (matchedBurst.length > 0) {
       const names = matchedBurst.map((k) => loadout.skillNamesByKey.get(k) || k);
-      score += optKey === 'twinoid' ? 160 : 148;
-      tierLabel = 'Tier 2: Burst Rate Multiplier Synergy';
+      score += (optKey === 'twinoid' ? 160 : 148) + twinoidLateBonus;
+      tierLabel =
+        twinoidLateBonus > 0
+          ? 'Tier 2: Lv 11+ Twinoid Initiative & Burst Synergy'
+          : 'Tier 2: Burst Rate Multiplier Synergy';
       reasons.push(
         `BURST SYNERGY: Multiplies turn damage output with ${names.join(', ')} (${
-          optKey === 'twinoid' ? '+500 Init & acts twice/cycle' : '+1 burst per attack'
+          optKey === 'twinoid'
+            ? `+500 Init & acts twice/cycle${twinoidLateBonus ? `, +${twinoidLateBonus} Lv.${soldierLevel} Speed/Init boost` : ''}`
+            : '+1 burst per attack'
         }).`
       );
     } else {
-      score += optKey === 'twinoid' ? 120 : 95;
+      score += (optKey === 'twinoid' ? 120 : 95) + twinoidLateBonus;
+      if (twinoidLateBonus > 0) {
+        tierLabel = 'Tier 2: Lv 11+ Speed & Initiative Priority';
+      }
       reasons.push(
         optKey === 'twinoid'
-          ? 'A+ Tier Firing Rate: +500 Initiative and acts twice per cycle.'
+          ? `A+ Tier Firing Rate & Initiative: +500 Initiative and acts twice per cycle${
+              twinoidLateBonus ? ` (boosted for Lv.${soldierLevel} tempo priority)` : ''
+            }.`
           : 'A+ Tier Firing Rate: +1 burst per attack.'
       );
     }
@@ -1576,9 +1629,54 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
     }
   }
 
-  // E. Core Survival & Speed Passives + Archetype Fallback
+  // E. Core Survival & Speed/Initiative Passives + Archetype Fallback
   if (score === 0) {
-    if (optKey === 'hard_boiled') {
+    const isLateGameSpeedPriority = soldierLevel >= 11;
+    const isSprinterPremier =
+      optKey === 'sprinter' && archetype?.id === 'close_range_shock';
+    const isPremierSpeedInit =
+      SPEED_INITIATIVE_SKILLS.premier.includes(optKey) ||
+      isSprinterPremier ||
+      (optKey === 'amphetamine_shot' && loadout.skillKeys.has('doctor'));
+    const isSituationalSpeedInit =
+      SPEED_INITIATIVE_SKILLS.situational.includes(optKey);
+    const isLowRaidSpeedInit =
+      SPEED_INITIATIVE_SKILLS.lowRaidValue.includes(optKey);
+
+    if (isPremierSpeedInit) {
+      if (isLateGameSpeedPriority) {
+        score += 136;
+        tierLabel = 'Tier 2: Lv 11+ Speed & Initiative Priority';
+        reasons.push(
+          `LV 11+ SPEED/INITIATIVE PRIORITY: Soldier is Lv.${soldierLevel}; ${optName} accelerates turn order and action economy to neutralize late-Raid threats before they fire.`
+        );
+      } else {
+        score += 96;
+        reasons.push('A+ Tier Speed/Initiative: Act before enemy wave fires.');
+      }
+    } else if (isSituationalSpeedInit) {
+      if (isLateGameSpeedPriority) {
+        score += 110;
+        tierLabel = 'Tier 2: Lv 11+ Speed & Initiative (Situational)';
+        reasons.push(
+          `LV 11+ SPEED/INITIATIVE: ${optName} adds late-game tempo/mobility at Lv.${soldierLevel} (below premier initiative skills and top Raid survival).`
+        );
+      } else {
+        score += 84;
+        reasons.push('Situational Speed/Initiative boost.');
+      }
+    } else if (isLowRaidSpeedInit) {
+      if (isLateGameSpeedPriority) {
+        score += 88;
+        tierLabel = 'Tier 2: Lv 11+ Speed (Conditional)';
+        reasons.push(
+          `LV 11+ CONDITIONAL SPEED: ${optName} boosts speed at 100% HP, though less consistent across multi-wave Raids.`
+        );
+      } else {
+        score += 55;
+        reasons.push('Conditional Speed boost (active only at 100% full HP).');
+      }
+    } else if (optKey === 'hard_boiled') {
       score += 118;
       reasons.push(
         'S-Tier Raid Survival: Negates all injury penalties from crippled limbs across multi-wave Raids.'
@@ -1592,9 +1690,6 @@ function scoreUpgradeOption(opt, soldier, loadout, archetype, recruiterPool) {
     } else if (['dodger', 'tuck_n_roll', 'survivor', 'heavyweight'].includes(optKey)) {
       score += 92;
       reasons.push(`High-value survivability passive for ${archetype.name}.`);
-    } else if (['on_point', 'sprinter', 'adrenaline', 'frenetic', 'hyperactive'].includes(optKey)) {
-      score += 96;
-      reasons.push('A+ Tier Speed/Initiative: Act before enemy wave fires.');
     } else if (archetype.coreSkills.includes(optKey)) {
       score += 88;
       reasons.push(`Direct synergy with ${archetype.name} build matrix.`);
@@ -1745,6 +1840,7 @@ function attachAiAdviceToAccounts(accounts = []) {
 module.exports = {
   AI_CONFIG_OPTION_VALUES,
   WEAPON_PRIORITY_TIER_LIST,
+  SPEED_INITIATIVE_SKILLS,
   CLASS_SCALING_ANCHORS,
   ROLE_METADATA,
   ARCHETYPES,
